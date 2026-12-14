@@ -1,14 +1,14 @@
 /* Jeanmaire Couverture — un seul gestionnaire de demande.
  * Web3Forms est le circuit principal existant, avec secours HTML sans JavaScript.
  * Succès/conversion après HTTP OK et { success: true } de Web3Forms seulement.
- * Prévisualisation : copie agence désactivée (configuration vide).
- * À rétablir uniquement après validation, sans affirmer ni mesurer sa livraison.
+ * Une copie agence suit la confirmation du transport principal.
+ * Sa réception et les notifications nécessitent une vérification métier distincte.
  */
 (function () {
   'use strict';
   if (window.__jeanmaireLeadIntake) return;
   window.__jeanmaireLeadIntake = true;
-  var CFG = {"endpoint": "https://wodlupbffooqtshgasml.supabase.co/functions/v1/agency-lead-intake", "slug": "daniel-jeanmaire-bois-le-roi", "secret": ""};
+  var CFG = {"endpoint": "https://wodlupbffooqtshgasml.supabase.co/functions/v1/agency-lead-intake", "slug": "daniel-jeanmaire-bois-le-roi", "secret": "b9766593-536c-4cd8-9893-b9dfd36b8cae"};
   function value(form, selectors) {
     for (var i = 0; i < selectors.length; i++) {
       var field = form.querySelector(selectors[i]);
@@ -38,7 +38,7 @@
     return payload;
   }
   function copyToAgency(payload) {
-    // Prévisualisation : copie dashboard désactivée tant que sa configuration n’est pas validée.
+    // Le circuit principal reste utilisable si la configuration agence est absente.
     if (!CFG.secret) return;
     var controller = new AbortController();
     var timeout = setTimeout(function () { controller.abort(); }, 15000);

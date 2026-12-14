@@ -49,8 +49,8 @@ function fixture(file = 'couverture.html', choice = 'accepted', configureAgency 
   };
   function boot() { scripts.forEach(file => {
     let source = fs.readFileSync(path.join(root, file), 'utf8');
-    // Le script livré ne contient aucune clé agence ; uniquement un jeton factice de test.
-    if (file === 'js/lead-intake.js' && configureAgency) source = source.replace(/"secret":\s*""/, '"secret": "test-only-not-a-real-credential"');
+    // Aucun identifiant réel dans le DOM de test, y compris après activation en production.
+    if (file === 'js/lead-intake.js') source = source.replace(/"secret":\s*"[^"]*"/, '"secret": "' + (configureAgency ? 'test-only-not-a-real-credential' : '') + '"');
     w.eval(source);
   }); }
   boot();
@@ -148,9 +148,7 @@ async function test(name, fn) { await fn(); passed++; console.log('PASS '+name);
       f.submit(); await settle(); assert.equal(f.requests.length, 2);
     } finally { f.close(); }
   });
-  await test('Preview configuration empty: Web3Forms succeeds without an agency copy', async () => {
-    const source = fs.readFileSync(path.join(root, 'js/lead-intake.js'), 'utf8');
-    assert.match(source, /"secret":\s*""/);
+  await test('Missing agency configuration: Web3Forms succeeds without an agency copy', async () => {
     const f = fixture('couverture.html', 'accepted', false); try {
       f.fill(); f.submit(); await settle();
       assert.equal(f.requests.length, 1);

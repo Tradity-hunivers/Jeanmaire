@@ -1,8 +1,8 @@
 # Jeanmaire — vérifications formulaires et consentement
 
-**État de cette prévisualisation : copie au dashboard désactivée.** Le nouveau script livré contient une configuration agence vide et n’appelle pas `agency-lead-intake`. Web3Forms reste actif comme circuit principal. Avant toute fusion ou mise en production, décider explicitement de la configuration autorisée et vérifier le routage des devis. Cette branche de prévisualisation ne modifie pas le site de production sur `main`.
+La copie vers `agency-lead-intake` utilise l’identifiant d’envoi existant, réactivé après autorisation explicite. Web3Forms demeure le circuit principal : sa confirmation déclenche une seule copie agence. Le contrôle automatisé vérifie l’envoi attendu, mais pas la réception effective dans le dashboard ou les notifications.
 
-Les tests de la copie agence injectent uniquement un jeton factice dans la mémoire du test. Aucun identifiant réel n’est inclus dans le nouveau script ni dans les tests. Un scénario distinct vérifie que la configuration réellement livrée, vide, confirme Web3Forms sans aucun appel agence.
+Les tests remplacent systématiquement l’identifiant réel par un jeton factice en mémoire. Un scénario distinct simule une configuration vide et vérifie que Web3Forms reste utilisable sans appel agence.
 
 Le site reste statique et ne nécessite aucune dépendance Node en production.
 Les tests utilisent Node 22+ et jsdom 27.3.0 installés **hors du dépôt** :
@@ -18,7 +18,7 @@ Les 27 contrôles isolent les dix formulaires réels, remplacent `fetch`, les te
 
 Contrôles : validation et email facultatif des nouveaux formulaires, piège antispam, double clic, confirmation HTTP + JSON de Web3Forms avant succès et conversion, erreurs et délai d’attente, reprise manuelle, conservation des saisies après échec, absence de données saisies dans les événements GA/Ads, attribution après consentement, absence de conversion après refus, événements et scripts sans doublons, liens du bandeau mobile, suppression des anciens gestionnaires concurrents, ordre du Consent Mode v2 et identifiants Google conservés.
 
-Transport conservé : un seul envoi Web3Forms décide du succès, après HTTP 2xx et `{ "success": true }`, comme dans le code précédent. Après configuration autorisée, une copie unique vers `agency-lead-intake` sera tentée avec les noms de champs existants. Dans cette prévisualisation, cette copie est désactivée. La copie utilise `keepalive` pour les charges inférieures à 60 Ko, a un délai maximal et n’est jamais relancée automatiquement. Aucune hypothèse n’est faite sur sa réponse JSON. Un échec ou délai de cette copie ne change pas la confirmation du transport principal. La conversion `generate_lead` signifie ici que Web3Forms a accepté la demande, pas que l’agence ou le client a reçu une notification.
+Transport conservé : un seul envoi Web3Forms décide du succès, après HTTP 2xx et `{ "success": true }`, comme dans le code précédent. Une copie unique vers `agency-lead-intake` est ensuite tentée avec les noms de champs existants. La copie utilise `keepalive` pour les charges inférieures à 60 Ko, a un délai maximal et n’est jamais relancée automatiquement. Aucune hypothèse n’est faite sur sa réponse JSON. Un échec ou délai de cette copie ne change pas la confirmation du transport principal. La conversion `generate_lead` signifie ici que Web3Forms a accepté la demande, pas que l’agence ou le client a reçu une notification.
 
 Limites : cette suite ne certifie pas la livraison au tableau de bord, les notifications, le routage Web3Forms ni la délivrabilité email. Un essai réel du circuit reste à prévoir après validation de la mise en ligne. Sans JavaScript, l’action HTML Web3Forms existante est conservée ; ce secours ne passe pas par le circuit agence.
 
