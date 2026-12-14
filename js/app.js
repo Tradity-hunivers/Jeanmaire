@@ -46,7 +46,6 @@
     initDropdown();
     initScrollHeader();
     initYear();
-    initFormPersist();
     initCardTilt();
     initDroneFly();
     initTestiCarousel();
@@ -549,73 +548,6 @@
   }
 
   /* ---------- FORM PERSISTENCE ---------- */
-  function initFormPersist() {
-    var form = document.getElementById('devisForm');
-    if (!form) return;
-    var key = 'jeanmaire_devis';
-
-    // Restore
-    try {
-      var saved = JSON.parse(localStorage.getItem(key));
-      if (saved) {
-        Object.keys(saved).forEach(function (name) {
-          var field = form.elements[name];
-          if (field) field.value = saved[name];
-        });
-      }
-    } catch (e) {}
-
-    // Save on input
-    form.addEventListener('input', function () {
-      var data = {};
-      Array.from(form.elements).forEach(function (el) {
-        if (el.name && el.value) data[el.name] = el.value;
-      });
-      try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
-    });
-
-    // Submit via fetch to Web3Forms
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var submitBtn = form.querySelector('button[type="submit"]');
-      var successEl = document.getElementById('devisSuccess');
-      var originalText = submitBtn ? submitBtn.innerHTML : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Envoi en cours…</span>';
-      }
-      try {
-        var formData = new FormData(form);
-        var response = await fetch(form.action, {
-          method: 'POST',
-          body: formData,
-          headers: { 'Accept': 'application/json' }
-        });
-        var result = await response.json();
-        if (result.success) {
-          window.dispatchEvent(new CustomEvent('helpai:lead',{detail:{form_id:form.id}}));
-          try { localStorage.removeItem(key); } catch (e2) {}
-          // Hide form fields, show success
-          Array.from(form.children).forEach(function (child) {
-            if (child !== successEl && !child.matches('input[type="hidden"], input[name="botcheck"]')) {
-              child.style.display = 'none';
-            }
-          });
-          if (successEl) successEl.style.display = 'block';
-          form.reset();
-        } else {
-          throw new Error(result.message || 'Erreur');
-        }
-      } catch (err) {
-        alert("Désolé, l'envoi a échoué. Contactez-nous directement au 09 39 24 79 51.");
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalText;
-        }
-      }
-    });
-  }
-
   /* ---------- CARD TILT (3D HOVER) ---------- */
   function initCardTilt() {
     if (window.matchMedia('(hover: none)').matches) return;

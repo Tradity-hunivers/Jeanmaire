@@ -127,6 +127,7 @@
   // Handle choices
   function closeBanner(choice) {
     localStorage.setItem('cookie_consent', choice);
+    window.dispatchEvent(new CustomEvent('helpai:consent', { detail: { choice: choice } }));
     // Mode consentement v2 : la mesure ne s'active qu'apres acceptation.
     // Sur "Refuser", rien n'est accorde : les balises restent en mode denied.
     try {

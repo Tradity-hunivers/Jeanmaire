@@ -1,51 +1,25 @@
-/* =============================================================
-   Suivi des conversions Google Ads (AW-711090610) — Jeanmaire
-     - "Contact"          = clic sur un numero de telephone (tel:)
-     - "Demande de devis" = envoi reussi d'un formulaire (devis/contact)
-   Fonctionne avec la balise gtag deja presente dans le <head>.
-   ============================================================= */
+/* Jeanmaire — Google Ads : clic téléphone et devis confirmé, après accord.
+ * Identifiants existants conservés. Une apparition visuelle de succès ne suffit pas.
+ */
 (function () {
   'use strict';
-
-  function fireContactConversion() {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'ads_conversion_Nous_contacter_1', {});
-    }
+  if (window.__jeanmaireAdsConversions) return;
+  window.__jeanmaireAdsConversions = true;
+  var leads = Object.create(null);
+  function allowed() {
+    try { return localStorage.getItem('cookie_consent') === 'accepted'; }
+    catch (error) { return false; }
   }
-
-  /* Conversion "Demande de devis" (formulaire envoye avec succes) */
-  function fireDevisConversion() {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'conversion', { send_to: 'AW-711090610/mg4pCO_i_dEcELLDidMC' });
-    }
-  }
-
-  /* 1) Clic sur un numero de telephone (header, footer, CTA, boutons) */
-  document.addEventListener('click', function (e) {
-    var tel = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
-    if (tel) fireContactConversion();
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('a[href^="tel:"]') : null;
+    if (link && allowed() && typeof window.gtag === 'function') window.gtag('event', 'ads_conversion_Nous_contacter_1', {});
   }, true);
-
-  /* 2) Formulaire envoye avec succes (devis + contact).
-     Les deux formulaires affichent un message .form-success (display:none -> block)
-     quand l'envoi reussit. On observe cette apparition -> on declenche une seule fois. */
-  function watchForms() {
-    var els = document.querySelectorAll('.form-success');
-    Array.prototype.forEach.call(els, function (el) {
-      if (el.getAttribute('data-conv-watched')) return;
-      el.setAttribute('data-conv-watched', '1');
-      var obs = new MutationObserver(function () {
-        var visible = el.offsetParent !== null &&
-                      window.getComputedStyle(el).display !== 'none';
-        if (visible) {
-          fireDevisConversion();
-          obs.disconnect();
-        }
-      });
-      obs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
-    });
-  }
-
+  window.addEventListener('helpai:lead', function (event) {
+    var id = event.detail && event.detail.form_id;
+    if (!/^(devisForm|contactForm|serviceDevis)$/.test(id || '') || leads[id] || !allowed() || typeof window.gtag !== 'function') return;
+    leads[id] = true;
+    window.gtag('event', 'conversion', { send_to: 'AW-711090610/mg4pCO_i_dEcELLDidMC' });
+  });
   /* 3) Barre de contact mobile fixe (CRO) — "Appeler" + "Devis", toujours
      visible en bas de l'ecran sur mobile (< 768px), sur toutes les pages.
      Le clic "Appeler" (lien tel:) declenche aussi la conversion via le
@@ -78,21 +52,14 @@
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
         'Appeler' +
       '</a>' +
-      '<a class="mcta-devis" href="/contact.html#devis" aria-label="Demander un devis gratuit">' +
+      '<a class="mcta-devis" href="' + (document.getElementById('devis') ? '#devis' : '/contact#devis') + '" aria-label="Demander un devis gratuit">' +
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>' +
         'Devis gratuit' +
       '</a>';
     document.body.appendChild(bar);
   }
 
-  function initContact() {
-    watchForms();
-    buildMobileCtaBar();
-  }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initContact);
-  } else {
-    initContact();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildMobileCtaBar);
+  else buildMobileCtaBar();
 })();

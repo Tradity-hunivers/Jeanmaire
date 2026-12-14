@@ -1,0 +1,21 @@
+/* Formulaire de prestation, lisible sans animation et utilisable sur mobile. */
+.service-quote{padding:clamp(2.5rem,5vw,5rem) 0;background:var(--bg-darker,#f1f5fa);scroll-margin-top:100px}
+.service-quote .wrap{max-width:980px}
+.service-quote h2{color:var(--text-light,#060e18);font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.2;margin:0 0 1rem}
+.service-quote-intro{max-width:65ch;color:var(--text-light,#060e18);margin:0 0 1.5rem;line-height:1.7}
+.service-quote-intro a,.service-quote-note a{color:var(--accent-dark,#5f4524);text-decoration:underline}
+.service-quote-form{background:#fff;border:1px solid #d6dde5;border-radius:16px;padding:clamp(1.25rem,3vw,2rem);color:#182332}
+.service-quote-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+.service-quote-field{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.service-quote-field label{font-weight:600;line-height:1.5}
+.service-quote-field input,.service-quote-field textarea{width:100%;box-sizing:border-box;padding:.85rem 1rem;border:1px solid #8a96a5;border-radius:8px;font:inherit;font-size:16px;line-height:1.5;color:#182332;background:#fff}
+.service-quote-field textarea{min-height:120px;resize:vertical}
+.service-quote-field input:focus-visible,.service-quote-field textarea:focus-visible,.service-quote-form button:focus-visible{outline:3px solid #876234;outline-offset:3px}
+.service-quote-wide{grid-column:1/-1}
+.service-quote-submit{display:block;width:100%;min-height:48px;margin-top:1.25rem;padding:1rem;border:0;border-radius:8px;background:var(--accent,#876234);color:#fff;font:700 1rem/1.5 var(--font-display,system-ui,sans-serif);cursor:pointer}
+.service-quote-submit:disabled{opacity:.7;cursor:default}
+.service-quote-note{margin:1rem 0 0;font-size:.9rem;line-height:1.6}
+.service-quote-form .form-success{margin:0 0 1.25rem;padding:1rem;border:1px solid #2d7545;border-radius:8px;background:#edf8f0;color:#17502a;line-height:1.6}
+form .form-error{margin:1rem 0;padding:1rem;border:1px solid #b91c1c;border-radius:8px;background:#fff1f1;color:#8f1717;font-size:1rem;line-height:1.6}
+form .form-error[hidden]{display:none}
+@media(max-width:600px){.service-quote-grid{grid-template-columns:minmax(0,1fr)}.service-quote-form{padding:1.25rem}.service-quote .wrap{padding-left:20px;padding-right:20px}}
