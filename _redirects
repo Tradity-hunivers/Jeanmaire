@@ -5,7 +5,9 @@
 /isolation.html /isolation 301
 /nettoyage.html /nettoyage 301
 /a-propos.html /a-propos 301
-/blog.html /blog 301
+/blog.html /content/blog/ 301
+/blog /content/blog/ 301
+/blog/ /content/blog/ 301
 /realisations.html /realisations 301
 /refaire-toiture-bois-le-roi.html /refaire-toiture-bois-le-roi 301
 /entretien-gouttieres-bois-le-roi.html /entretien-gouttieres-bois-le-roi 301
@@ -36,3 +38,29 @@
 /content/blog/2026-09-15-couvreur-bois-le-roi-demoussage-hydrofugation-septembre.html /content/blog/2026-07-04-couvreur-bois-le-roi-entretien-toiture 301
 /content/blog/2026-09-23-couvreur-bois-le-roi-pose-refection-toiture-septembre-2026 /content/blog/2026-07-04-couvreur-bois-le-roi-entretien-toiture 301
 /content/blog/2026-09-23-couvreur-bois-le-roi-pose-refection-toiture-septembre-2026.html /content/blog/2026-07-04-couvreur-bois-le-roi-entretien-toiture 301
+
+# Consolidation marque et services : audit du 2026-12-14, contenu relu au commit52be4d7.
+/content/blog/jeanmaire-couvreur /a-propos 301
+/content/blog/jeanmaire-couvreur.html /a-propos 301
+/content/blog/jeanmaire-couvreur/ /a-propos 301
+/content/blog/jeanmaire-couverture / 301
+/content/blog/jeanmaire-couverture.html / 301
+/content/blog/jeanmaire-couverture/ / 301
+/content/blog/jeanmaire-couverture-et-fils /a-propos 301
+/content/blog/jeanmaire-couverture-et-fils.html /a-propos 301
+/content/blog/jeanmaire-couverture-et-fils/ /a-propos 301
+/content/blog/jeanmaire-couvreur-bois-le-roi / 301
+/content/blog/jeanmaire-couvreur-bois-le-roi.html / 301
+/content/blog/jeanmaire-couvreur-bois-le-roi/ / 301
+/content/blog/entreprise-jeanmaire-couvreur-bois-le-roi /a-propos 301
+/content/blog/entreprise-jeanmaire-couvreur-bois-le-roi.html /a-propos 301
+/content/blog/entreprise-jeanmaire-couvreur-bois-le-roi/ /a-propos 301
+/content/blog/couvreur-seine-et-marne /couverture 301
+/content/blog/couvreur-seine-et-marne.html /couverture 301
+/content/blog/couvreur-seine-et-marne/ /couverture 301
+/content/blog/entreprise-couverture-bois-le-roi /couverture 301
+/content/blog/entreprise-couverture-bois-le-roi.html /couverture 301
+/content/blog/entreprise-couverture-bois-le-roi/ /couverture 301
+/content/blog/zinguerie-77-seine-et-marne /zinguerie 301
+/content/blog/zinguerie-77-seine-et-marne.html /zinguerie 301
+/content/blog/zinguerie-77-seine-et-marne/ /zinguerie 301

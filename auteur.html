@@ -20,7 +20,7 @@ try{if(localStorage.getItem('cookie_consent')==='accepted'){gtag('consent','upda
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daniel Jeanmaire, Couvreur à Bois-le-Roi | Jeanmaire</title>
-<meta name="description" content="Daniel Jeanmaire signe les articles publiés sur le site de Jeanmaire Couverture, entreprise de couverture et zinguerie à Bois-le-Roi, en Seine-et-Marne.">
+<meta name="description" content="Daniel Jeanmaire signe les articles de Jeanmaire Couverture, entreprise de couverture et zinguerie à Bois-le-Roi. Découvrez sa présentation.">
 <link rel="canonical" href="https://toiture-jeanmaire.fr/auteur">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -47,14 +47,53 @@ try{if(localStorage.getItem('cookie_consent')==='accepted'){gtag('consent','upda
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Mentions légales & Politique de confidentialité | Jeanmaire Couverture",
-          "item": "https://toiture-jeanmaire.fr/mentions-legales"
+          "name": "Daniel Jeanmaire",
+          "item": "https://toiture-jeanmaire.fr/auteur"
         }
-      ]
+      ],
+      "@id": "https://toiture-jeanmaire.fr/auteur#breadcrumb"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://toiture-jeanmaire.fr/auteur#auteur",
+      "name": "Daniel Jeanmaire",
+      "url": "https://toiture-jeanmaire.fr/auteur",
+      "worksFor": {
+        "@id": "https://toiture-jeanmaire.fr/#organization"
+      }
+    },
+    {
+      "@type": "RoofingContractor",
+      "@id": "https://toiture-jeanmaire.fr/#organization",
+      "name": "Jeanmaire Couverture",
+      "url": "https://toiture-jeanmaire.fr/",
+      "telephone": "+33939247951",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://toiture-jeanmaire.fr/images/logo-jeanmaire.png"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Bois-le-Roi",
+        "postalCode": "77590",
+        "addressRegion": "Seine-et-Marne",
+        "addressCountry": "FR"
+      }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://toiture-jeanmaire.fr/auteur#webpage",
+      "url": "https://toiture-jeanmaire.fr/auteur",
+      "name": "Daniel Jeanmaire, Couvreur à Bois-le-Roi | Jeanmaire",
+      "mainEntity": {
+        "@id": "https://toiture-jeanmaire.fr/auteur#auteur"
+      },
+      "description": "Daniel Jeanmaire signe les articles de Jeanmaire Couverture, entreprise de couverture et zinguerie à Bois-le-Roi. Découvrez sa présentation.",
+      "inLanguage": "fr-FR"
     }
   ]
 }
-  </script>
+</script>
 </head>
 <body>
 
@@ -131,33 +170,7 @@ try{if(localStorage.getItem('cookie_consent')==='accepted'){gtag('consent','upda
     </div>
   </section>
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "@id": "https://toiture-jeanmaire.fr/auteur#auteur",
-        "name": "Daniel Jeanmaire",
-        "url": "https://toiture-jeanmaire.fr/auteur",
-        "worksFor": { "@id": "https://toiture-jeanmaire.fr#organization" }
-      },
-      {
-        "@type": "Organization",
-        "@id": "https://toiture-jeanmaire.fr#organization",
-        "name": "Jeanmaire Couverture",
-        "url": "https://toiture-jeanmaire.fr"
-      },
-      {
-        "@type": "ProfilePage",
-        "@id": "https://toiture-jeanmaire.fr/auteur#webpage",
-        "url": "https://toiture-jeanmaire.fr/auteur",
-        "name": "Daniel Jeanmaire — auteur des articles | Jeanmaire Couverture",
-        "mainEntity": { "@id": "https://toiture-jeanmaire.fr/auteur#auteur" }
-      }
-    ]
-  }
-  </script>
+
 
   <footer class="site-footer">
   <div class="wrap">

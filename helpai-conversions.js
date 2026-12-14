@@ -1,129 +1,94 @@
-/* Help AI — evenements de conversion Google Analytics (v2, 2026-10-30).
- * generate_lead  : envoye UNIQUEMENT quand la demande a ete recue par le serveur.
- *   Signal prioritaire : apres une reponse OK du serveur, le formulaire du site appelle
- *     window.dispatchEvent(new CustomEvent('helpai:lead', { detail: { form_id: 'devis' } }));
- *   Filets de securite tant qu'un site n'envoie pas ce signal :
- *     - apparition d'un message de succes visible (.form-success, [data-form-success],
- *       .wpcf7-mail-sent-ok, form.sent) ;
- *     - arrivee sur une page de remerciement (/merci, /merci/, /merci.html) depuis ce site.
- *   Un seul envoi par demande (anti-doublon de 10 s).
- *   v1 comptait au clic sur « Envoyer » : un envoi en echec etait compte comme une demande.
- * clic_telephone : clic sur un numero de telephone.
- * Rien n'est envoye a Google si Analytics n'est pas charge (visiteur qui a refuse les cookies).
- * Origine du visiteur : window.helpaiOrigine() renvoie { utm_*, gclid, gbraid, wbraid,
- *   referrer, landing, canal } de la premiere page de la visite, gardes le temps de la
- *   visite (sessionStorage de ce site, jamais transmis a un tiers) pour etre joints a la
- *   demande envoyee au dashboard.
+/* Help AI — conversions et attribution, uniquement après accord aux cookies.
+ * Les formulaires émettent helpai:lead après HTTP OK + { success: true } de Web3Forms.
+ * Initialisation Consent Mode v2 du head conservée (mode avancé).
+ * Pas de conversion au clic Envoyer, à l'affichage initial d'un message ni sur /merci.
+ * Les paramètres d'événement ne contiennent aucune donnée saisie dans un formulaire.
  */
 (function () {
   'use strict';
-  var CLE = 'helpai_origine';
-  function envoyer(nom, params) {
-    if (typeof window.gtag !== 'function') return;
-    try { window.gtag('event', nom, params || {}); } catch (e) { /* jamais bloquant */ }
-  }
+  if (window.__helpaiConversions) return;
+  window.__helpaiConversions = true;
+  var KEY = 'helpai_origine';
+  var origin = null;
+  var forms = Object.create(null);
 
-  // ---- Origine du visiteur (premiere page de la visite) ----
-  function canal(o) {
-    if (o.gclid || o.gbraid || o.wbraid || /cpc|ppc|paid/i.test(o.utm_medium || '')) return 'google_ads';
-    if (/gbp|fiche/i.test((o.utm_campaign || '') + ' ' + (o.utm_content || ''))) return 'fiche_google';
-    if (o.utm_source) return 'campagne';
-    var r = o.referrer || '';
-    if (/chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google|copilot\.microsoft|claude\.ai/i.test(r)) return 'ia';
-    if (/(^|\.)(google|bing|qwant|duckduckgo|ecosia|yahoo)\./i.test(r.replace(/^https?:\/\//, ''))) return 'recherche_naturelle';
-    if (/facebook\.|instagram\.|linkedin\.|tiktok\./i.test(r)) return 'reseaux_sociaux';
-    return r ? 'site_referent' : 'direct';
+  function allowed() {
+    try { return localStorage.getItem('cookie_consent') === 'accepted'; }
+    catch (error) { return false; }
   }
-  var origine = null;
-  try { origine = JSON.parse(sessionStorage.getItem(CLE) || 'null'); } catch (e) { origine = null; }
-  if (!origine) {
-    var p = { get: function () { return null; } };
-    try { p = new URLSearchParams(location.search); } catch (e) { /* vieux navigateur */ }
-    var ref = document.referrer || '';
-    try { if (ref && new URL(ref).hostname === location.hostname) ref = ''; } catch (e) { ref = ''; }
-    origine = {
-      utm_source: p.get('utm_source'), utm_medium: p.get('utm_medium'),
-      utm_campaign: p.get('utm_campaign'), utm_content: p.get('utm_content'),
-      gclid: p.get('gclid'), gbraid: p.get('gbraid'), wbraid: p.get('wbraid'),
-      referrer: ref.slice(0, 300), landing: location.pathname.slice(0, 200)
-    };
-    origine.canal = canal(origine);
-    try { sessionStorage.setItem(CLE, JSON.stringify(origine)); } catch (e) { /* stockage refuse */ }
+  function send(name, params) {
+    if (!allowed() || typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params);
+  }
+  function channel(value) {
+    if (value.gclid || value.gbraid || value.wbraid || /cpc|ppc|paid/i.test(value.utm_medium || '')) return 'google_ads';
+    if (/gbp|fiche/i.test((value.utm_campaign || '') + ' ' + (value.utm_content || ''))) return 'fiche_google';
+    if (value.utm_source) return 'campagne';
+    var host = '';
+    try { host = new URL(value.referrer).hostname; } catch (error) { /* visite directe */ }
+    if (/(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai)$/.test(host)) return 'ia';
+    if (/(^|\.)(google|bing|qwant|duckduckgo|ecosia|yahoo)\./.test(host)) return 'recherche_naturelle';
+    if (/(^|\.)(facebook|instagram|linkedin|tiktok)\./.test(host)) return 'reseaux_sociaux';
+    return host ? 'site_referent' : 'direct';
+  }
+  function capture() {
+    if (!allowed()) {
+      origin = null;
+      try { sessionStorage.removeItem(KEY); } catch (error) {}
+      return {};
+    }
+    if (origin) return origin;
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        origin = {};
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'referrer', 'landing'].forEach(function (key) {
+          if (typeof saved[key] === 'string') origin[key] = saved[key].slice(0, 300);
+        });
+        origin.canal = channel(origin);
+      }
+    } catch (error) { /* stockage indisponible */ }
+    if (!origin) {
+      origin = {};
+      var params = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid'].forEach(function (key) {
+        var value = params.get(key);
+        if (value) origin[key] = value.slice(0, 300);
+      });
+      try {
+        var referrer = new URL(document.referrer);
+        if (referrer.hostname !== location.hostname) origin.referrer = referrer.origin + referrer.pathname;
+      } catch (error) { /* pas de referrer */ }
+      origin.landing = location.pathname.slice(0, 200);
+      origin.canal = channel(origin);
+      try { sessionStorage.setItem(KEY, JSON.stringify(origin)); } catch (error) { /* mémoire de page uniquement */ }
+    }
+    return origin;
   }
   window.helpaiOrigine = function () {
-    var o = {};
-    for (var k in origine) if (origine[k]) o[k] = origine[k];
-    return o;
+    var result = {};
+    var value = capture();
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'referrer', 'landing', 'canal'].forEach(function (key) {
+      if (typeof value[key] === 'string') result[key] = value[key];
+    });
+    return result;
   };
+  window.addEventListener('helpai:consent', function () {
+    capture();
+  });
+  capture();
 
-  // ---- Clic sur un numero de telephone ----
-  document.addEventListener('click', function (e) {
-    var cible = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
-    if (cible) envoyer('clic_telephone', { link_url: cible.getAttribute('href'), page_path: location.pathname });
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('a[href^="tel:"]') : null;
+    if (!link || !allowed()) return;
+    send('clic_telephone', { link_url: link.getAttribute('href'), page_path: location.pathname });
+
   }, true);
 
-  // ---- Demande reellement recue ----
-  var dernier = 0;
-  function lead(formId, methode) {
-    if (Date.now() - dernier < 10000) return;
-    if (methode === 'page_merci') {
-      // deja compte juste avant la redirection vers /merci (signal confirme ou message de succes)
-      var avant = 0;
-      try { avant = Number(sessionStorage.getItem('helpai_lead_ts') || 0); } catch (e) { avant = 0; }
-      if (Date.now() - avant < 60000) return;
-    }
-    dernier = Date.now();
-    try { sessionStorage.setItem('helpai_lead_ts', String(dernier)); } catch (e) { /* rien */ }
-    envoyer('generate_lead', { form_id: formId || '', page_path: location.pathname, methode: methode, canal: origine.canal });
-  }
-  window.addEventListener('helpai:lead', function (e) {
-    lead(e && e.detail && e.detail.form_id, 'confirme');
+  window.addEventListener('helpai:lead', function (event) {
+    var formId = event.detail && event.detail.form_id;
+    if (!allowed() || !/^(devisForm|contactForm|serviceDevis)$/.test(formId || '') || forms[formId]) return;
+    forms[formId] = true;
+    send('generate_lead', { form_id: formId, page_path: location.pathname, methode: 'confirme', canal: capture().canal || 'direct' });
   });
-
-  // Filet 1 : message de succes qui devient visible.
-  var SEL = '.form-success, [data-form-success], .wpcf7-mail-sent-ok, form.sent';
-  var vus = typeof WeakSet === 'function' ? new WeakSet() : null;
-  function visible(el) {
-    if (!el.getClientRects().length) return false;
-    var s = window.getComputedStyle(el);
-    return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) !== 0;
-  }
-  function etatInitial() {
-    var els = document.querySelectorAll(SEL);
-    for (var i = 0; i < els.length; i++) if (vus && visible(els[i])) vus.add(els[i]); // deja visible au chargement : pas une demande
-  }
-  var attente = null;
-  function verifier() {
-    attente = null;
-    var els = document.querySelectorAll(SEL);
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (vus && vus.has(el)) continue;
-      if (visible(el)) {
-        if (vus) vus.add(el);
-        var f = el.closest ? (el.closest('form') || (el.parentNode && el.parentNode.querySelector && el.parentNode.querySelector('form'))) : null;
-        lead(f ? (f.id || f.getAttribute('name') || '') : '', 'message_succes');
-      }
-    }
-  }
-  function demarrer() {
-    etatInitial();
-    if (typeof MutationObserver !== 'function') return;
-    new MutationObserver(function () {
-      if (!attente) attente = setTimeout(verifier, 300);
-    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-  }
-  if (document.body) demarrer(); else document.addEventListener('DOMContentLoaded', demarrer);
-
-  // Filet 2 : page de remerciement atteinte depuis ce site (pas une visite directe).
-  if (/\/merci(\/|\.html)?$/i.test(location.pathname)) {
-    var depuisSite = false;
-    try { depuisSite = !!document.referrer && new URL(document.referrer).hostname === location.hostname; } catch (e) { depuisSite = false; }
-    var dejaCompte = false;
-    try { dejaCompte = sessionStorage.getItem('helpai_merci') === location.pathname; } catch (e) { /* rien */ }
-    if (depuisSite && !dejaCompte) {
-      try { sessionStorage.setItem('helpai_merci', location.pathname); } catch (e) { /* rien */ }
-      lead('', 'page_merci');
-    }
-  }
 })();
